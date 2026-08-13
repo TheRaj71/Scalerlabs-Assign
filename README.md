@@ -28,6 +28,12 @@ The script creates:
 - `PRESENTATION_SCRIPT.md`
 - `extracted_text.txt`
 
+## Web App and Render Deployment
+
+`app.py` provides a Streamlit interface for uploading a `.docx`, downloading the redacted document, and downloading its audit log. Uploaded files and generated files are processed in a short-lived temporary directory and are not written to the repository or persistent storage.
+
+The repository includes `render.yaml`. In Render, create a new Blueprint and select this GitHub repository. Render will use the declared build command and start the Streamlit service on its assigned `PORT`. The service should be treated as a demonstration environment because uploaded documents may contain sensitive information.
+
 ## Approach
 
 Presidio and spaCy provide the main entity detection. I added custom rules because prospectus documents contain structured contact blocks such as registered offices, corporate offices, telephone lines, and legal company names. The document is India-based, so the rules also cover Aadhaar, PAN, GSTIN, CIN, IFSC, UPI IDs, bank accounts, passport numbers, driving licences, voter IDs, and IPv6 addresses. Replacements are generated with Faker and cached, so the same original value always receives the same fake value during a run.

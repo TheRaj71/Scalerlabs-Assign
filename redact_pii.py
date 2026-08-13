@@ -446,8 +446,13 @@ def set_paragraph_text(paragraph, text: str) -> None:
         paragraph.add_run(text)
 
 
-def redact_docx(input_path: Path, output_path: Path, report_path: Path) -> dict:
-    analyzer = build_analyzer()
+def redact_docx(
+    input_path: Path,
+    output_path: Path,
+    report_path: Path,
+    analyzer: AnalyzerEngine | None = None,
+) -> dict:
+    analyzer = analyzer or build_analyzer()
     faker = StableFaker()
     doc = Document(input_path)
     report: list[dict] = []

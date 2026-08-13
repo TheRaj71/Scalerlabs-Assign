@@ -12,3 +12,4 @@ PRESENTATION_SCRIPT.md
 PRESENTATION_NOTES.md
 MANUAL_CHECK_GUIDE.md
 Red Herring Prospectus.docx
+.streamlit/secrets.toml
