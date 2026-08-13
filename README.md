@@ -34,6 +34,8 @@ The script creates:
 
 The repository includes `render.yaml`. In Render, create a new Blueprint and select this GitHub repository. Render will use the declared build command and start the Streamlit service on its assigned `PORT`. The service should be treated as a demonstration environment because uploaded documents may contain sensitive information.
 
+When the Streamlit process starts, it launches a background keep-alive thread. The thread requests the deployed health endpoint at a randomized interval between three and fourteen minutes. The endpoint can be changed without modifying code by setting `KEEP_ALIVE_URL` in Render's environment settings.
+
 ## Approach
 
 Presidio and spaCy provide the main entity detection. I added custom rules because prospectus documents contain structured contact blocks such as registered offices, corporate offices, telephone lines, and legal company names. The document is India-based, so the rules also cover Aadhaar, PAN, GSTIN, CIN, IFSC, UPI IDs, bank accounts, passport numbers, driving licences, voter IDs, and IPv6 addresses. Replacements are generated with Faker and cached, so the same original value always receives the same fake value during a run.

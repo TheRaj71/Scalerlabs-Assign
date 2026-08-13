@@ -3,8 +3,14 @@
 from __future__ import annotations
 
 import json
+import logging
+import os
+import random
 import tempfile
+import threading
+import time
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 import streamlit as st
 
@@ -12,12 +18,34 @@ from redact_pii import build_analyzer, redact_docx
 
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+LOGGER = logging.getLogger(__name__)
+KEEP_ALIVE_URL = os.getenv("KEEP_ALIVE_URL", "https://scalerlabs-assign.onrender.com/_stcore/health")
 
 
 @st.cache_resource(show_spinner="Loading PII detection model...")
 def get_analyzer():
     """Load the NLP model once for the running service."""
     return build_analyzer()
+
+
+def keep_awake() -> None:
+    """Ping the deployed service at random intervals."""
+    while True:
+        try:
+            request = Request(KEEP_ALIVE_URL, headers={"User-Agent": "pii-redaction-keep-alive"})
+            with urlopen(request, timeout=30) as response:
+                LOGGER.info("Keep-alive ping returned %s", response.status)
+        except Exception as exc:
+            LOGGER.warning("Keep-alive ping failed: %s", exc)
+        time.sleep(random.uniform(3, 14) * 60)
+
+
+@st.cache_resource(show_spinner=False)
+def start_keep_awake() -> threading.Thread:
+    """Start one background keep-alive thread per app process."""
+    thread = threading.Thread(target=keep_awake, name="render-keep-alive", daemon=True)
+    thread.start()
+    return thread
 
 
 def process_upload(uploaded_file) -> tuple[bytes, bytes, dict]:
@@ -33,6 +61,7 @@ def process_upload(uploaded_file) -> tuple[bytes, bytes, dict]:
 
 
 st.set_page_config(page_title="PII Redaction Tool", layout="centered")
+start_keep_awake()
 st.title("PII Redaction Tool")
 st.caption("DOCX PII redaction using Presidio, spaCy, and structured identifier rules.")
 
