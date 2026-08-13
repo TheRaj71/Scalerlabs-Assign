@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+render_qa/
+render_qa_final/
+render_qa_final2/
+qa_verify/
+*.pdf
+pii_detection_report.json
+extracted_text.txt
+PRESENTATION_SCRIPT.md
+PRESENTATION_NOTES.md
+MANUAL_CHECK_GUIDE.md
+Red Herring Prospectus.docx
